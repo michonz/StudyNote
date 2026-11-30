@@ -7,6 +7,18 @@
       "title": "データと情報",
       "body": "lessons/data-and-information.md",
       "questions": "questions/data-and-information.json"
+    },
+    {
+      "id": "project-management",
+      "title": "プロジェクトマネジメント",
+      "body": "lessons/project-management.md",
+      "questions": "questions/project-management.json"
+    },
+    {
+      "id": "information-security",
+      "title": "情報セキュリティの基礎",
+      "body": "lessons/information-security.md",
+      "questions": "questions/information-security.json"
     }
   ]
 }

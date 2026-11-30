@@ -1,6 +1,9 @@
+import { readAttempts, saveAttempt } from './history.js';
+
 const courseUrl = new URL('./courses/it-passport/course.json', import.meta.url);
 const content = document.querySelector('#content');
 const navigation = document.querySelector('#lessons');
+let pendingSave;
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -58,9 +61,28 @@ function renderLesson(markdown) {
   return body;
 }
 
-function showResults(questions, answers, openLesson) {
+function showResults(questions, answers, unit, title) {
   const mistakes = questions.filter((question, index) => question.answer !== answers[index]);
-  show(`結果 · ${questions.length - mistakes.length} / ${questions.length} 問正解`);
+  const correctCount = questions.length - mistakes.length;
+  show(`結果 · ${correctCount} / ${questions.length} 問正解`);
+  const status = element('p', '学習履歴に保存中…');
+  status.setAttribute('role', 'status');
+  content.append(status);
+  pendingSave = saveAttempt({
+    courseId: unit.courseId,
+    lessonId: unit.id,
+    lessonTitle: unit.title,
+    completedAt: new Date().toISOString(),
+    kind: title,
+    correctCount,
+    total: questions.length,
+    missedQuestionIds: mistakes.map(question => question.id),
+  }).then(() => {
+    status.textContent = '学習履歴に保存しました。';
+  }).catch(error => {
+    console.error(error);
+    status.textContent = '学習履歴に保存できませんでした。';
+  });
   questions.forEach((question, index) => {
     const result = element('section');
     result.className = 'result';
@@ -74,14 +96,14 @@ function showResults(questions, answers, openLesson) {
     result.append(explanations);
     content.append(result);
   });
-  const controls = actions(button('教材に戻る', openLesson, mistakes.length > 0));
+  const controls = actions(button('教材に戻る', unit.open, mistakes.length > 0));
   if (mistakes.length) {
-    controls.prepend(button('間違えた問題を復習', () => showQuiz(mistakes, openLesson, '誤答の復習')));
+    controls.prepend(button('間違えた問題を復習', () => showQuiz(mistakes, unit, '誤答の復習')));
   }
   content.append(controls);
 }
 
-function showQuiz(questions, openLesson, title = '確認テスト') {
+function showQuiz(questions, unit, title = '確認テスト') {
   show(title);
   const form = element('form');
   questions.forEach((question, index) => {
@@ -101,36 +123,77 @@ function showQuiz(questions, openLesson, title = '確認テスト') {
   });
   const submit = element('button', '採点する');
   submit.type = 'submit';
-  form.append(actions(submit, button('教材に戻る', openLesson, true)));
+  form.append(actions(submit, button('教材に戻る', unit.open, true)));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const values = new FormData(form);
     const answers = questions.map((_, index) => Number(values.get(`question-${index}`)));
-    showResults(questions, answers, openLesson);
-  });
+    showResults(questions, answers, unit, title);
+  }, { once: true });
   content.append(form);
 }
 
-let currentOpen;
+let currentView;
 
-function addLesson(lesson) {
+function select(entry, title) {
+  for (const item of navigation.children) item.removeAttribute('aria-current');
+  entry.setAttribute('aria-current', 'true');
+  show(title);
+  currentView = Symbol();
+  return currentView;
+}
+
+async function showHistory(courseId, entry) {
+  const view = select(entry, '学習履歴');
+  const status = element('p', '学習履歴を読み込み中…');
+  status.setAttribute('role', 'status');
+  content.append(status);
+  try {
+    await pendingSave;
+    const attempts = (await readAttempts()).filter(attempt => attempt.courseId === courseId);
+    if (currentView !== view) return;
+    if (!attempts.length) {
+      status.textContent = 'まだ履歴がありません。確認テストを採点すると、ここに記録されます。';
+      return;
+    }
+    status.remove();
+    const dateFormat = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 'short' });
+    const list = element('ul');
+    list.className = 'history-list';
+    for (const attempt of attempts) {
+      const item = element('li');
+      const date = element('time', dateFormat.format(new Date(attempt.completedAt)));
+      date.dateTime = attempt.completedAt;
+      item.append(
+        element('strong', attempt.lessonTitle),
+        element('span', `${attempt.kind} · ${attempt.correctCount} / ${attempt.total} 問正解`),
+        date,
+      );
+      list.append(item);
+    }
+    content.append(list);
+  } catch (error) {
+    console.error(error);
+    if (currentView === view) status.textContent = '学習履歴を読み込めませんでした。';
+  }
+}
+
+function addLesson(lesson, courseId) {
+  const unit = { id: lesson.id, title: lesson.title, courseId, open };
   async function open() {
-    currentOpen = open;
-    for (const item of navigation.children) item.removeAttribute('aria-current');
-    entry.setAttribute('aria-current', 'true');
-    show('教材を読み込み中…');
+    const view = select(entry, '教材を読み込み中…');
     try {
       const [markdown, questions] = await Promise.all([
         load(lesson.body).then(response => response.text()),
         load(lesson.questions).then(response => response.json()),
       ]);
-      if (currentOpen !== open) return;
+      if (currentView !== view) return;
       show(lesson.title);
       content.append(renderLesson(markdown), actions(
-        button('確認テストを始める', () => showQuiz(questions, open)),
+        button('確認テストを始める', () => showQuiz(questions, unit)),
       ));
     } catch (error) {
-      if (currentOpen !== open) return;
+      if (currentView !== view) return;
       console.error(error);
       show('教材を読み込めませんでした');
       content.append(actions(button('再読み込み', open)));
@@ -144,7 +207,9 @@ function addLesson(lesson) {
 try {
   const course = await (await load(courseUrl)).json();
   document.querySelector('#course-title').textContent = course.title;
-  const [openFirst] = course.lessons.map(addLesson);
+  const [openFirst] = course.lessons.map(lesson => addLesson(lesson, course.id));
+  const historyEntry = button('学習履歴', () => showHistory(course.id, historyEntry));
+  navigation.append(historyEntry);
   if (openFirst) await openFirst();
   else show('準備中の教材です');
 } catch (error) {
