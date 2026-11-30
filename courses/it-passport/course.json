@@ -1,0 +1,12 @@
+{
+  "id": "it-passport",
+  "title": "ITパスポート",
+  "lessons": [
+    {
+      "id": "data-and-information",
+      "title": "データと情報",
+      "body": "lessons/data-and-information.md",
+      "questions": "questions/data-and-information.json"
+    }
+  ]
+}
