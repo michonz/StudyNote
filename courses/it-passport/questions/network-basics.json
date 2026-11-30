@@ -1,0 +1,117 @@
+[
+  {
+    "id": "network-basics-lan",
+    "prompt": "教室内のPCとプリンタを接続し、インターネット回線が使えない時間帯にも教室内で印刷したい。PCとプリンタをつなぐネットワークの種類として適切なものはどれか。",
+    "answer": 3,
+    "choices": [
+      {
+        "text": "DNS",
+        "explanation": "名前からIPアドレスなどの情報を調べる仕組みである。"
+      },
+      {
+        "text": "HTTPS",
+        "explanation": "Webの通信を保護するための通信方式である。"
+      },
+      {
+        "text": "ISP",
+        "explanation": "インターネットへの接続サービスを提供する事業者である。"
+      },
+      {
+        "text": "LAN",
+        "explanation": "限られた範囲の機器同士を接続し、LAN内で通信できる。"
+      }
+    ]
+  },
+  {
+    "id": "network-basics-access-point",
+    "prompt": "会議室のWi-Fiに接続したタブレットを、既存の有線LANにつなぐ機能を持つ機器はどれか。",
+    "answer": 1,
+    "choices": [
+      {
+        "text": "DNSサーバ",
+        "explanation": "名前に対応するIPアドレスなどの情報を提供する。"
+      },
+      {
+        "text": "無線LANアクセスポイント",
+        "explanation": "電波で接続した端末を既存のLANに参加させられる。"
+      },
+      {
+        "text": "Webサーバ",
+        "explanation": "ブラウザの要求に応じてページなどを提供する。"
+      },
+      {
+        "text": "プリンタ",
+        "explanation": "データを用紙に出力する機器である。"
+      }
+    ]
+  },
+  {
+    "id": "network-basics-router",
+    "prompt": "構内LANから別のネットワークへ通信を送り出すとき、接続先のIPアドレスに基づいて中継する機器はどれか。",
+    "answer": 0,
+    "choices": [
+      {
+        "text": "ルータ",
+        "explanation": "異なるネットワーク間で通信を中継する。"
+      },
+      {
+        "text": "無線LANアクセスポイント",
+        "explanation": "アクセスポイントの役割は無線端末をLANにつなぐことである。"
+      },
+      {
+        "text": "DNSサーバ",
+        "explanation": "IPアドレスなどを調べるための情報を提供するが、通信の中継はしない。"
+      },
+      {
+        "text": "Webサーバ",
+        "explanation": "Webページなどを提供する役割である。"
+      }
+    ]
+  },
+  {
+    "id": "network-basics-dns",
+    "prompt": "ブラウザに https://museum.example/events を入力した。接続前に museum.example に対応するIPアドレスを調べるために利用する仕組みはどれか。",
+    "answer": 2,
+    "choices": [
+      {
+        "text": "HTTPS",
+        "explanation": "接続後のWeb通信を保護する仕組みで、名前の解決を担当しない。"
+      },
+      {
+        "text": "URL",
+        "explanation": "接続先とページの場所などを表す情報であり、それ自体に検索機能はない。"
+      },
+      {
+        "text": "DNS",
+        "explanation": "接続先の名前に対応するIPアドレスなどの情報を検索できる。"
+      },
+      {
+        "text": "LAN",
+        "explanation": "限られた範囲の機器を接続するネットワークである。"
+      }
+    ]
+  },
+  {
+    "id": "network-basics-https",
+    "prompt": "図書室のWebサイトがHTTPからHTTPSに切り替わった。利用者とWebサーバの間で直接得られる効果はどれか。",
+    "answer": 1,
+    "choices": [
+      {
+        "text": "利用者が入力するURLが不要になる。",
+        "explanation": "HTTPSでも開きたいページはURLで指定できる。"
+      },
+      {
+        "text": "ブラウザとWebサーバの間を流れるデータを暗号化できる。",
+        "explanation": "TLSによって通信内容を第三者に読み取られにくくできる。"
+      },
+      {
+        "text": "掲載されたすべての情報が正しいことが保証される。",
+        "explanation": "通信を保護する機能であり、掲載内容の事実確認は行わない。"
+      },
+      {
+        "text": "接続先のドメイン名からIPアドレスを調べる必要がなくなる。",
+        "explanation": "ドメイン名で接続する場合は、HTTPSでも名前解決が必要である。"
+      }
+    ]
+  }
+]

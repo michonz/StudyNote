@@ -19,6 +19,18 @@
       "title": "情報セキュリティの基礎",
       "body": "lessons/information-security.md",
       "questions": "questions/information-security.json"
+    },
+    {
+      "id": "database-basics",
+      "title": "データベースの基礎",
+      "body": "lessons/database-basics.md",
+      "questions": "questions/database-basics.json"
+    },
+    {
+      "id": "network-basics",
+      "title": "ネットワークの基礎",
+      "body": "lessons/network-basics.md",
+      "questions": "questions/network-basics.json"
     }
   ]
 }
