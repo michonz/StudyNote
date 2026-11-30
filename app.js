@@ -35,7 +35,7 @@ function actions(...buttons) {
 }
 
 async function load(path) {
-  const response = await fetch(new URL(path, courseUrl));
+  const response = await fetch(new URL(path, courseUrl), { cache: 'no-cache' });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response;
 }
