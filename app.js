@@ -40,12 +40,16 @@ async function load(path) {
   return response;
 }
 
-// The sample lessons use plain paragraphs, headings and unordered lists.
+function tableCells(line) {
+  return line.slice(1, -1).split('|').map(cell => cell.trim());
+}
+
 function renderLesson(markdown) {
   const body = element('article');
+  const lines = markdown.split(/\r?\n/).map(line => line.trim());
   let list;
-  for (const rawLine of markdown.split(/\r?\n/)) {
-    const line = rawLine.trim();
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
     if (line.startsWith('- ')) {
       if (!list) {
         list = element('ul');
@@ -55,7 +59,26 @@ function renderLesson(markdown) {
       continue;
     }
     list = undefined;
-    if (line.startsWith('## ')) body.append(element('h2', line.slice(3)));
+    if (/^\|.+\|$/.test(line) && /^\|(?:\s*-{3,}\s*\|)+$/.test(lines[index + 1])) {
+      const table = element('table');
+      const header = table.createTHead().insertRow();
+      const columns = tableCells(line);
+      for (const column of columns) {
+        const cell = element('th', column);
+        cell.scope = 'col';
+        header.append(cell);
+      }
+      const rows = table.createTBody();
+      index++;
+      while (/^\|.+\|$/.test(lines[index + 1])) {
+        const row = rows.insertRow();
+        const cells = tableCells(lines[++index]);
+        columns.forEach((_, column) => {
+          row.insertCell().textContent = cells[column] ?? '';
+        });
+      }
+      body.append(table);
+    } else if (line.startsWith('## ')) body.append(element('h2', line.slice(3)));
     else if (line && !line.startsWith('# ')) body.append(element('p', line));
   }
   return body;

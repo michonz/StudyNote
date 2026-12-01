@@ -15,3 +15,13 @@ IPアドレス（Internet Protocol address）は、通信先を指定するた�
 URL（Uniform Resource Locator）は、通信方式、接続先、ページの場所などを含む指定です。例えば https://library.example/catalog では、https が通信方式、library.example が接続先、/catalog がページの場所です。
 
 HTTPS（HTTP over TLS）は、ブラウザとWebサーバ間で送受信する内容を暗号化し、改ざんの検出にも役立ちます。通信が暗号化されていても、サイトの掲載内容そのものが正しいとは限りません。
+
+## DNSはどこで使う？
+
+図書室のページを開く流れを3つに分けると、DNSとHTTPSの役割が見えてきます。
+
+| 順番 | 何が起こるか |
+| --- | --- |
+| 1. URLを入力 | ブラウザは接続先の名前が library.example だと読み取ります。 |
+| 2. DNSで住所を調べる | DNSで library.example に対応するIPアドレスを調べます。 |
+| 3. HTTPSでページを要求 | ブラウザはその住所のサーバにつながり、暗号化した通信で /catalog のページを要求します。 |
