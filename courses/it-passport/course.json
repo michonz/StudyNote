@@ -31,6 +31,12 @@
       "title": "ネットワークの基礎",
       "body": "lessons/network-basics.md",
       "questions": "questions/network-basics.json"
+    },
+    {
+      "id": "break-even",
+      "title": "会計・財務：売上と損益分岐点",
+      "body": "lessons/break-even.md",
+      "questions": "questions/break-even.json"
     }
   ]
 }
